@@ -93,7 +93,15 @@ python -B -S -m unittest test_tool_label
 
 **1. 配置模型密钥**
 
-默认使用 DeepSeek。在 `main.py` 同级的 `.env` 中填写你的密钥。如果已经设置同名系统环境变量，可跳过这一步。其他平台见[模型配置](#模型配置)。
+将根目录的 [`.env.example`](.env.example) 复制为 `.env`。已有 `.env` 时直接编辑原文件。如果已设置对应的系统环境变量，可跳过这一步。
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    Copy-Item -LiteralPath .env.example -Destination .env
+}
+```
+
+默认使用 DeepSeek。只需在 `.env` 中填写当前平台的密钥，其他项可以留空。切换平台见[模型配置](#模型配置)。**请勿把真实密钥写入公开模板。**
 
 ```dotenv
 DEEPSEEK_API_KEY=替换为你的密钥
@@ -142,28 +150,39 @@ python -B -c "from main import main; main(model=lambda *_: dict(role='assistant'
 
 ## 模型配置
 
-每家服务商一组配置。编辑 [配置模板](tinycode.example.json) 的本地副本 `tinycode.local.json`，放在 `main.py` 同级。没有本地副本时会使用模板中的默认配置。**真实密钥请放在 `.env` 或系统环境变量里。**
+每家服务商一组配置。首次自定义模型时，将 [`tinycode.example.json`](tinycode.example.json) 复制为 `main.py` 同级的 `tinycode.json`，再编辑这个副本。**真实密钥请放在 `.env` 或系统环境变量里。**
 
-- **换服务商**时修改顶层 `active`。例如使用 Kimi，将其设为 `"kimi"`，并配置 `MOONSHOT_API_KEY`。
+已有 `tinycode.local.json` 的用户可以直接将它改名为 `tinycode.json`。启动时优先读取 `tinycode.json`，找不到时兼容旧文件名，两者都不存在才使用公开模板。配置不会合并。
+
+- **换服务商**时修改顶层 `active`。例如使用 Claude，将其设为 `"claude"` 并配置 `ANTHROPIC_API_KEY`。使用 Gemini 时设为 `"gemini"` 并配置 `GEMINI_API_KEY`。
 - **换同一服务商的模型**时修改该组的 `model`，填写支持工具调用的模型 ID。
+- **调推理强度**时修改该组的 `reasoning_effort`。例如在 `openai` 中把 `"medium"` 改为 `"high"`，模型仍然是同一款 GPT。
 - 保存为 UTF-8，重启 TinyCode 并打开新链接。一次启动只使用一组配置。
 
-| 平台与官方文档 | `active` | 默认模型 ID | 密钥变量 |
-| --- | --- | --- | --- |
-| [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing) | `deepseek`（默认） | `deepseek-flash` | `DEEPSEEK_API_KEY` |
-| [Kimi](https://platform.kimi.com/docs/models) | `kimi` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` |
-| [智谱 GLM](https://docs.bigmodel.cn/cn/guide/models/glm-5.4) | `glm` | `glm-5.4` | `ZHIPUAI_API_KEY` |
-| [MiniMax](https://platform.minimax.cn/docs/api-reference/text-openai-api) | `minimax` | `MiniMax-M4` | `MINIMAX_API_KEY` |
-| [阿里云百炼](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions) | `qwen` | `qwen-plus` | `DASHSCOPE_API_KEY` |
-| OpenAI | `openai` | `gpt-4o-mini` | `OPENAI_API_KEY` |
-| 本机兼容服务 | `local` | 改为本机模型 ID 并核对端口 | 免密时留空 |
+| 平台 | `active` | 预设模型 ID | 可选推理档位 | 密钥变量 |
+| --- | --- | --- | --- | --- |
+| [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/) | `deepseek`（默认） | `deepseek-flash` | none、low、high、max | `DEEPSEEK_API_KEY` |
+| [Kimi](https://platform.kimi.com/docs/guide/kimi-k3-1-pro-quickstart) | `kimi` | `kimi-k3.1-pro` | low、high、max | `MOONSHOT_API_KEY` |
+| [智谱 GLM](https://docs.bigmodel.cn/api-reference/模型-api/对话补全) | `glm` | `glm-5.4` | low、high、max | `ZHIPUAI_API_KEY` |
+| [MiniMax](https://platform.minimax.cn/docs/guides/text-models-matrix) | `minimax` | `MiniMax-M4` | low、medium、high、xhigh、max | `MINIMAX_API_KEY` |
+| [阿里云百炼](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions) | `qwen` | `qwen4-max` | none、low、high、xhigh | `DASHSCOPE_API_KEY` |
+| [OpenAI GPT](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | `openai` | `gpt-6.3-astra` | low、medium、high、xhigh、max | `OPENAI_API_KEY` |
+| [Claude](https://platform.claude.com/docs/en/build-with-claude/effort) | `claude` | `claude-fable-5-2` | low、medium、high、xhigh、max | `ANTHROPIC_API_KEY` |
+| [Gemini](https://ai.google.dev/gemini-api/docs/openai) | `gemini` | `gemini-4-carbon` | low、medium、high | `GEMINI_API_KEY` |
+| 本机兼容服务 | `local` | 改为本机模型 ID 并核对端口 | 取决于本机服务 | 免密时留空 |
 
-国产模型预设使用国内开放平台的标准 API，百炼使用北京地域。请确认账号有对应模型权限，套餐专用接口或海外站点可能需要另配地址和密钥。Kimi、MiniMax 和千问预设的 `thinking` 为 `null`，交给各平台处理。GLM 预设开启思考。
+`null` 或省略表示由平台决定档位。`"none"` 表示关闭思考，仅部分模型支持。更高档位通常会增加用时和费用。上表列出当前预设的有效档位，更换型号后请核对支持范围，或先设为 `null`。
+
+**从旧配置升级**　保留自己的密钥引用，把 `thinking` 换成 `reasoning_effort`。旧版 Chat Completions 的 `thinking` 仍可单独使用。两个字段不能同时设为非空值。更新模板不会自动修改已有的 `tinycode.json`。
+
+- OpenAI 使用 [Responses](https://developers.openai.com/api/docs/guides/function-calling)，地址为 `https://api.openai.com/v1/responses`。TinyCode 设置 `store: false`，在会话内回传工具调用和结果。
+- Claude 使用 [Messages](https://platform.claude.com/docs/en/build-with-claude/effort)，地址为 `https://api.anthropic.com/v1/messages`。请使用工作区级 API Key。Anthropic 的 [Chat Completions 兼容接口](https://platform.claude.com/docs/en/api/openai-sdk) 会忽略推理档位。
+- Gemini 和国产预设使用非流式 Chat Completions。国产预设使用国内标准 API，百炼使用北京地域。
 
 <details>
 <summary><strong>接入自定义网关或本地模型</strong></summary>
 
-服务需要兼容非流式 OpenAI Chat Completions 和工具调用。将下面的地址和模型 ID 换成真实值，使用独立的密钥变量。预设密钥变量与对应服务域名绑定。
+以下示例适用于支持工具调用的非流式 Chat Completions 服务。将下面的地址和模型 ID 换成真实值，使用独立的密钥变量。预设密钥变量与对应服务域名绑定。
 
 ```json
 {
@@ -173,7 +192,7 @@ python -B -c "from main import main; main(model=lambda *_: dict(role='assistant'
       "api_url": "https://example.com/v1/chat/completions",
       "model": "your-model-id",
       "api_key": "${CUSTOM_API_KEY}",
-      "thinking": null,
+      "reasoning_effort": null,
       "timeout": 300
     }
   }
@@ -182,10 +201,10 @@ python -B -c "from main import main; main(model=lambda *_: dict(role='assistant'
 
 | 字段 | 用法 |
 | --- | --- |
-| `api_url` | 完整的非流式 Chat Completions 接口地址。使用 HTTPS，本机回环允许 HTTP。不跟随重定向。 |
+| `api_url` | 完整接口地址。路径 `/v1/responses` 和 `/v1/messages` 分别使用 OpenAI 和 Claude 原生协议，其他路径使用 Chat Completions。使用 HTTPS，本机回环允许 HTTP。不跟随重定向。 |
 | `model` | 请求发送的模型 ID。 |
 | `api_key` | 推荐使用 `${NAME_API_KEY}` 引用，先查系统环境变量，再查 `.env`。自定义接口请用独立变量。也支持在私有 JSON 中直接填密钥。本机免密服务填 `""`。 |
-| `thinking` | 填 `null` 时不向接口发送该参数。支持此参数的接口可填 `"disabled"` 或 `"enabled"`。 |
+| `reasoning_effort` | 推理强度。自定义接口先用 `null`，确认兼容后再选档位。 |
 | `timeout` | 每次模型请求的网络超时秒数。所有预设统一为 300 秒，自定义配置省略此字段时使用 90 秒。 |
 
 旧版的 `api_key_env` 仍可用。改为在 `api_key` 中引用变量后，即可移除旧字段。
@@ -210,7 +229,7 @@ python -B -c "from main import main; main(model=lambda *_: dict(role='assistant'
 | --- | --- | --- |
 | 01 · 组装 | [入口](main.py) · [服务](core/services.py) · [模型配置](llm/config.py) | 如何替换模型或工具，又不改主循环？ |
 | 02 · 对话 | [网页服务](webui/server.py) · [网页会话](webui/session.py) · [页面](webui/static/app.js) | 页面怎样收到步骤更新、提交审批决定？ |
-| 03 · 循环 | [Agent](core/agent.py) · [上下文](core/session.py) · [模型客户端](llm/client.py) | 模型如何根据上一次工具回执继续工作？ |
+| 03 · 循环 | [Agent](core/agent.py) · [上下文](core/session.py) · [模型客户端](llm/client.py) · [原生协议转换](llm/native.py) | 不同平台的模型如何根据上一次工具回执继续工作？ |
 | 04 · 执行 | [工具注册表](tools/registry.py) · [内置工具](tools/builtin.py) · [本地环境](tools/environment.py) | 谁负责列目录、读写文件、替换文本和运行命令？ |
 | 05 · 审批 | [事件与钩子](core/events.py) · [变更预览](tools/review.py) · [网页会话](webui/session.py) | 只读限制、暂停和拒绝分别在哪里生效？ |
 
@@ -227,4 +246,4 @@ python -B -c "from main import main; main(model=lambda *_: dict(role='assistant'
 
 - **文件和进程**　文件工具限制在工作区内。工作区不是命令沙箱，获批命令拥有当前用户的权限，可能访问工作区外的资源。点击「停止」后，已开始的操作需要等待返回，已执行的操作不会回滚。
 - **会话和访问**　网页只监听 `127.0.0.1`。请勿分享临时链接。多个标签页共享同一段内存会话，一次运行一个任务。关闭标签页不会停止服务，结束 Python 进程后会话和链接失效。
-- **模型和数据**　对话和工具结果会发送给配置的模型，远程调用可能产生费用。回答支持常用 Markdown，原始 HTML 按文本显示。页面脱敏无法覆盖所有敏感内容，审批预览会展示完整变更。请勿提交 `.env` 或 `tinycode.local.json`。
+- **模型和数据**　对话和工具结果会发送给配置的模型，远程调用可能产生费用。回答支持常用 Markdown，原始 HTML 按文本显示。页面脱敏无法覆盖所有敏感内容，审批预览会展示完整变更。请勿提交 `.env`、`tinycode.json` 或旧版 `tinycode.local.json`。

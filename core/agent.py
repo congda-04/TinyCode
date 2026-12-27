@@ -24,7 +24,11 @@ def run(task, services: Services, session=None, *, cancelled=None):
         services.events.emit("model_started", step=step)
         reply = services.chat(messages, services.registry.schemas())
         check_cancelled()
-        turn.append(reply)
+        # 原生响应块已包含文本和工具参数，转换后的副本只用于本次执行。
+        if "_native" in reply:
+            turn.append({"role": "assistant", "content": reply["_native"]})
+        else:
+            turn.append(reply)
         calls = reply.get("tool_calls")
         if not calls:
             answer = reply.get("content")
@@ -62,5 +66,8 @@ def run(task, services: Services, session=None, *, cancelled=None):
             services.events.emit("tool_finished", step=step, index=index, name=name,
                                  status=status, output=output, error=error)
             check_cancelled()
-            turn.append({"role": "tool", "tool_call_id": call["id"], "content": output})
+            result = {"role": "tool", "tool_call_id": call["id"], "content": output}
+            if status != "success":
+                result["is_error"] = True
+            turn.append(result)
     raise RuntimeError(f"已达 {MAX_STEPS} 轮上限，任务可能未完成")

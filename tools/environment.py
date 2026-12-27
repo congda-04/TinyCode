@@ -19,7 +19,9 @@ class Environment(Protocol):
 def private_name(name):
     # 同时保护 TinyCode 自身的模型配置，即使它也在所选工作区内。
     name = name.partition(":")[0].rstrip(" .").lower()
-    return name in {".env", "tinycode.example.json"} or name.startswith((".env.", "tinycode.local.json"))
+    return name in {".env", "tinycode.example.json"} or name.startswith(
+        (".env.", "tinycode.json", "tinycode.local.json")
+    )
 
 
 class LocalEnvironment:

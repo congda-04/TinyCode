@@ -1,4 +1,5 @@
 # 本地配置和凭据
+tinycode.json*
 tinycode.local.json*
 .env
 .env.*
@@ -6,6 +7,7 @@ tinycode.local.json*
 .env-*
 *.env
 *.env.*
+!/.env.example
 .envrc
 *.key
 *.pem

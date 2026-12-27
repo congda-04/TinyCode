@@ -19,7 +19,22 @@ OFFICIAL_HOSTS = {
     "MINIMAX_API_KEY": "api.minimax.cn",
     "DASHSCOPE_API_KEY": "dashscope.aliyuncs.com",
     "OPENAI_API_KEY": "api.openai.com",
+    "ANTHROPIC_API_KEY": "api.anthropic.com",
+    "GEMINI_API_KEY": "generativelanguage.googleapis.com",
 }
+
+# 只为已知型号限制档位，其他模型仍可使用兼容接口的通用值。
+EFFORTS = {
+    "deepseek-flash": ("none", "low", "high", "max"),
+    "kimi-k3.1-pro": ("low", "high", "max"),
+    "glm-5.4": ("low", "high", "max"),
+    "MiniMax-M4": ("low", "medium", "high", "xhigh", "max"),
+    "qwen4-max": ("none", "low", "high", "xhigh"),
+    "gpt-6.3-astra": ("low", "medium", "high", "xhigh", "max"),
+    "claude-fable-5-2": ("low", "medium", "high", "xhigh", "max"),
+    "gemini-4-carbon": ("low", "medium", "high"),
+}
+GENERAL_EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
 
 
 @dataclass(frozen=True)
@@ -29,6 +44,17 @@ class ModelConfig:
     api_key: str = field(repr=False)
     thinking: str | None
     timeout: int
+    reasoning_effort: str | None = None
+
+    @property
+    def protocol(self):
+        # 按显式配置的接口选择协议，切换模型名不会改变请求目的地。
+        path = urlsplit(self.api_url).path.rstrip("/")
+        if path == "/v1/messages":
+            return "messages"
+        if path == "/v1/responses":
+            return "responses"
+        return "chat"
 
     def key(self):
         # 仅在真正调用模型时查找当前配置指定的密钥。
@@ -61,10 +87,15 @@ def _dotenv(variable):
 
 def _profile():
     try:
-        try:
-            text = (ROOT / "tinycode.local.json").read_text(encoding="utf-8-sig")
-        except FileNotFoundError:
-            text = (ROOT / "tinycode.example.json").read_text(encoding="utf-8-sig")
+        # 兼容旧文件名。只有文件不存在时才回退，避免配错后静默切换模型。
+        for name in ("tinycode.json", "tinycode.local.json", "tinycode.example.json"):
+            try:
+                text = (ROOT / name).read_text(encoding="utf-8-sig")
+                break
+            except FileNotFoundError:
+                continue
+        else:
+            raise RuntimeError("找不到模型配置，请在 TinyCode 根目录放置 tinycode.json 或 tinycode.example.json")
         config = json.loads(text)
     except json.JSONDecodeError as exc:
         raise RuntimeError(f"模型配置 JSON 格式错误，第 {exc.lineno} 行第 {exc.colno} 列") from None
@@ -124,4 +155,18 @@ def load_config():
         raise RuntimeError("timeout 必须是 1 到 3600 之间的整数秒数")
     if thinking not in (None, "disabled", "enabled"):
         raise RuntimeError("thinking 仅支持 disabled、enabled 或省略")
-    return ModelConfig(url, model, key, thinking, timeout)
+    effort = profile.get("reasoning_effort")
+    levels = EFFORTS.get(model, GENERAL_EFFORTS)
+    if effort is not None and effort not in levels:
+        raise RuntimeError(f"当前模型的 reasoning_effort 可选 {', '.join(levels)} 或 null")
+    config = ModelConfig(url, model, key, thinking, timeout, effort)
+    if thinking is not None and (effort is not None or config.protocol != "chat"):
+        raise RuntimeError("请将旧版 thinking 设为 null，再使用 reasoning_effort 调节推理强度")
+    if thinking == "disabled" and "none" not in levels:
+        raise RuntimeError("当前模型不支持关闭思考，请移除 thinking 或改用支持的推理档位")
+    if config.protocol == "chat" and effort is not None:
+        if endpoint.hostname == "api.anthropic.com":
+            raise RuntimeError("Claude 的推理档位需要将 api_url 改为 https://api.anthropic.com/v1/messages")
+        if endpoint.hostname == "api.openai.com" and effort == "max":
+            raise RuntimeError("OpenAI 的 max 档请使用 https://api.openai.com/v1/responses")
+    return config
