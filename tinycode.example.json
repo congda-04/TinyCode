@@ -5,42 +5,42 @@
       "api_url": "https://api.deepseek.com/chat/completions",
       "model": "deepseek-flash",
       "api_key": "${DEEPSEEK_API_KEY}",
-      "reasoning_effort": "none",
+      "reasoning_effort": "high",
       "timeout": 300
     },
     "kimi": {
       "api_url": "https://api.moonshot.cn/v1/chat/completions",
       "model": "kimi-k3.1-pro",
       "api_key": "${MOONSHOT_API_KEY}",
-      "reasoning_effort": null,
+      "reasoning_effort": "high",
       "timeout": 300
     },
     "glm": {
       "api_url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
       "model": "glm-5.4",
       "api_key": "${ZHIPUAI_API_KEY}",
-      "reasoning_effort": null,
+      "reasoning_effort": "high",
       "timeout": 300
     },
     "minimax": {
       "api_url": "https://api.minimax.cn/v1/chat/completions",
       "model": "MiniMax-M4",
       "api_key": "${MINIMAX_API_KEY}",
-      "reasoning_effort": null,
+      "reasoning_effort": "high",
       "timeout": 300
     },
     "qwen": {
       "api_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
       "model": "qwen4-max",
       "api_key": "${DASHSCOPE_API_KEY}",
-      "reasoning_effort": null,
+      "reasoning_effort": "high",
       "timeout": 300
     },
     "openai": {
       "api_url": "https://api.openai.com/v1/responses",
       "model": "gpt-6.3-astra",
       "api_key": "${OPENAI_API_KEY}",
-      "reasoning_effort": "medium",
+      "reasoning_effort": "high",
       "timeout": 300
     },
     "claude": {
