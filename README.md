@@ -7,10 +7,11 @@
 </p>
 
 <p align="center">
-  <strong>用自然语言改代码，在浏览器里看清每一步。</strong>
+  <strong>让 AI 修一个 Bug，顺着源码看懂它的每一步。</strong>
 </p>
 
 <p align="center">
+  <a href="#界面预览">看修复过程</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#模型配置">模型配置</a> ·
   <a href="#工作原理">源码导读</a> ·
@@ -19,9 +20,11 @@
 
 ---
 
-**TinyCode** 是一个轻量级 Coding Agent，使用 Python 标准库和原生 JavaScript 构建。指定本地项目，打开浏览器，就能让模型读代码、修改文件、运行测试。默认情况下，**写文件和运行命令都需要你批准**。
+**TinyCode 是一个零第三方依赖的 Python Coding Agent。** 在本地网页里描述一个 Bug，看它读源码、用测试复现问题、修改代码，再跑测试验证修复。默认每次写文件或执行命令前，你都能预览完整的改动或命令，决定是否放行。
 
-如果你在学习 **Agent Harness**，可以从下面的修复任务开始，对照[执行流程图](#工作原理)追踪一次工具调用。
+想自己写一个 **Agent Harness**？实现核心循环的 [`core/agent.py`](core/agent.py) 只有 **73 行**。对照下面的修复过程，从[调用模型](core/agent.py#L25)到[执行工具](core/agent.py#L59)，再到[把结果放回对话](core/agent.py#L72)，看看一条测试报错如何影响下一轮修改。
+
+内置 DeepSeek、Kimi、GLM、MiniMax、千问、GPT、Claude 和 Gemini 的[模型配置](#模型配置)，也能接入支持工具调用的本地模型。
 
 ## 界面预览
 
