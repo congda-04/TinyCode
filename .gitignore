@@ -1,0 +1,33 @@
+# 本地配置和凭据
+tinycode.local.json*
+.env
+.env.*
+.env~
+.env-*
+*.env
+*.env.*
+.envrc
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+
+# Python 和本地工作区
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+workspace/
+*.log
+
+# 编辑器和系统文件
+.vscode/
+.idea/
+.history/
+*.code-workspace
+.DS_Store
+Thumbs.db

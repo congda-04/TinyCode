@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="26" viewBox="0 0 402 26" role="img" aria-label="Python 3.10+ · Zero dependencies · Local Web UI">
+  <g fill="#33384d">
+    <rect width="72" height="26"/>
+    <rect x="132" width="114" height="26"/>
+    <rect x="286" width="54" height="26"/>
+  </g>
+  <path fill="#5251d9" d="M72 0h52v26H72z"/>
+  <path fill="#107967" d="M246 0h32v26h-32z"/>
+  <path fill="#5251d9" d="M340 0h62v26h-62z"/>
+  <g fill="#fff" font-family="Verdana, Arial, sans-serif" font-size="10" font-weight="bold" letter-spacing="1" text-anchor="middle">
+    <text x="36" y="17">PYTHON</text><text x="98" y="17">3.10+</text>
+    <text x="189" y="17">DEPENDENCIES</text><text x="262" y="17">0</text>
+    <text x="313" y="17">LOCAL</text><text x="371" y="17">WEB UI</text>
+  </g>
+</svg>

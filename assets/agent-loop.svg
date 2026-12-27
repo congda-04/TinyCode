@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 732" width="1160" height="732" role="img" aria-labelledby="title desc">
+  <title id="title">TinyCode 的 Agent 循环</title>
+  <desc id="desc">网页提交任务。Agent 带着上下文和工具定义请求模型。模型直接回答时，程序记录本轮并返回网页。否则逐个检查工具调用。列目录和读文件可以直接执行，写入和命令需要批准。工具结果、执行错误和拒绝原因都会加入对话，整批工具处理完后再次请求模型。</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.2" fill="#dee1f4"/>
+    </pattern>
+    <linearGradient id="violet" x2="1" y2="1">
+      <stop stop-color="#6562ea"/><stop offset="1" stop-color="#4341bf"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#5655ce"/>
+    </marker>
+    <marker id="denied" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#c25548"/>
+    </marker>
+    <marker id="approved" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#11846e"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #20253b }
+      .head { font-size: 27px; font-weight: 700 }
+      .sub { font-size: 19px; fill: #5a647c }
+      .box { fill: white; stroke: #cfd5ed; stroke-width: 1.8 }
+      .icon { fill: none; stroke: #5351d9; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+      .route { fill: none; stroke: #5655ce; stroke-width: 3; stroke-linejoin: round; marker-end: url(#arrow) }
+      .no { stroke: #c25548; stroke-dasharray: 7 6; marker-end: url(#denied) }
+      .yes { stroke: #11846e; marker-end: url(#approved) }
+      .edge text { font-size: 19px; font-weight: 600; fill: #4545a9 }
+      .edge .red { fill: #ae4139 }
+      .edge .green { fill: #08725f }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1158" height="730" rx="26" fill="#f8f9ff" stroke="#dce0f1" stroke-width="2"/>
+  <rect x="16" y="88" width="1128" height="624" rx="22" fill="url(#dots)"/>
+  <g transform="translate(37 26)">
+    <g transform="scale(.72)">
+      <rect width="56" height="56" rx="16" fill="#5251d9"/>
+      <path d="M12 20 28 26V30L12 36V31.5L23 28 12 24.5ZM27 39H43V43H27Z" fill="#fff"/>
+    </g>
+    <text x="53" y="30" class="head" letter-spacing="-1">TinyCode</text>
+    <path d="M195 7v27" stroke="#c4c9df" stroke-width="2"/>
+    <text x="216" y="29" font-size="24" font-weight="600">一次任务的执行过程</text>
+  </g>
+  <g transform="translate(906 29)">
+    <path d="M0 17h41" stroke="#5655ce" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="52" y="24" class="sub">流程</text>
+    <path d="M122 17h41" stroke="#c25548" stroke-dasharray="7 6" stroke-width="3" marker-end="url(#denied)"/>
+    <text x="174" y="24" class="sub">拒绝</text>
+  </g>
+
+  <!-- 主循环、读取和审批分支 -->
+  <path class="route" d="M315 162H420"/>
+  <path class="route" d="M736 162H841"/>
+  <path class="route" d="M626 223V303"/>
+  <path class="route" d="M730 362H841"/>
+  <path class="route" d="M580 418V503"/>
+  <path class="route yes" d="M941 418V542Q941 562 921 562H734"/>
+  <path class="route" d="M430 562H319"/>
+  <path class="route" d="M125 506V279Q125 259 145 259H483Q503 259 503 239V227"/>
+  <path class="route no" d="M430 362H266Q246 362 246 382V503"/>
+  <path class="route no" d="M1050 418V664Q1050 684 1030 684H196Q176 684 176 664V621"/>
+  <g class="edge" text-anchor="middle">
+    <text x="371" y="148">任务</text>
+    <text x="787" y="148">直接回答</text>
+    <text x="315" y="246">带上全部回执继续</text>
+    <text x="687" y="266">工具请求</text>
+    <text x="787" y="348">写入或命令</text>
+    <text x="337" y="348" class="red">只读拦截</text>
+    <text x="660" y="467">读取文件或目录</text>
+    <text x="833" y="548" class="green">允许</text>
+    <text x="373" y="548">结果或错误</text>
+    <text x="580" y="670" class="red">拒绝后跳过执行，返回原因</text>
+  </g>
+
+  <!-- 网页入口、模型和最终答复 -->
+  <g transform="translate(36 107)">
+    <rect class="box" width="279" height="110" rx="20"/>
+    <g class="icon" transform="translate(24 35)">
+      <rect x="1" y="4" width="39" height="32" rx="5"/><path d="M1 14h39M8 9h1m5 0h1M10 21l5 4-5 4m10 0h9"/>
+    </g>
+    <text x="86" y="50" class="head">提交任务</text>
+    <text x="86" y="80" class="sub">网页接收输入</text>
+  </g>
+  <g transform="translate(430 107)">
+    <rect x="-6" y="-6" width="312" height="122" rx="26" fill="#e4e4ff"/>
+    <rect width="300" height="110" rx="20" fill="url(#violet)"/>
+    <g class="icon" transform="translate(25 35)" style="stroke:white;stroke-width:3">
+      <path d="M3 19A17 17 0 0 1 34 10L38 15m0-12v12H26M38 23A17 17 0 0 1 7 32l-4-5m0 12V27h12"/>
+    </g>
+    <text x="87" y="50" class="head" style="fill:white">Agent 循环</text>
+    <text x="87" y="80" class="sub" style="fill:#f5f4ff">带上下文请求模型</text>
+  </g>
+  <g transform="translate(845 107)">
+    <rect width="279" height="110" rx="20" fill="#edfbf6" stroke="#a4dece" stroke-width="1.8"/>
+    <g class="icon" transform="translate(24 35)" style="stroke:#0d846d">
+      <path d="M8 3h25a6 6 0 0 1 6 6v17a6 6 0 0 1-6 6H17L7 40v-8a6 6 0 0 1-5-6V9a6 6 0 0 1 6-6Z"/>
+      <path d="m13 18 5 5 10-11"/>
+    </g>
+    <text x="86" y="50" class="head">显示回答</text>
+    <text x="86" y="80" class="sub">保留本轮对话</text>
+  </g>
+
+  <!-- 每个工具先经过钩子，再由注册表分发 -->
+  <g transform="translate(430 307)">
+    <rect class="box" width="300" height="110" rx="20"/>
+    <g class="icon" transform="translate(25 35)">
+      <path d="M21 1q7 5 16 6v12q-1 13-16 21Q6 32 5 19V7q9-1 16-6Z"/><path d="m14 19 5 5 10-11"/>
+    </g>
+    <text x="87" y="50" class="head">检查并分发</text>
+    <text x="87" y="80" class="sub">权限钩子 · 工具注册表</text>
+  </g>
+  <g transform="translate(845 307)">
+    <rect width="279" height="110" rx="20" fill="#fff8e8" stroke="#eac88d" stroke-width="1.8"/>
+    <g class="icon" transform="translate(24 35)" style="stroke:#ac6714">
+      <path d="M23 4H7a4 4 0 0 0-4 4v26a4 4 0 0 0 4 4h26a4 4 0 0 0 4-4v-9M12 28l2-8L32 2l6 6-18 18zM28 6l6 6"/>
+    </g>
+    <text x="86" y="50" class="head">等待审批</text>
+    <text x="86" y="80" class="sub">预览变更或命令</text>
+  </g>
+
+  <!-- 工具处理结束后，回执返回模型 -->
+  <g transform="translate(430 507)">
+    <rect class="box" width="300" height="110" rx="20"/>
+    <g class="icon" transform="translate(25 35)">
+      <path d="M1 33V9q0-4 4-4h11l5 6h15a4 4 0 0 1 4 4v18q0 4-4 4H5q-4 0-4-4ZM2 17h37"/>
+      <path d="m11 23 5 4-5 4m11 0h7"/>
+    </g>
+    <text x="87" y="50" class="head">执行工具</text>
+    <text x="87" y="80" class="sub">文件操作或本机命令</text>
+  </g>
+  <g transform="translate(36 507)">
+    <rect width="279" height="110" rx="20" fill="#efefff" stroke="#bfbeff" stroke-width="1.8"/>
+    <g class="icon" transform="translate(24 35)">
+      <rect x="5" y="2" width="31" height="37" rx="5"/><path d="M13 12h15m-15 8h15m-15 8h8"/>
+    </g>
+    <text x="86" y="50" class="head">工具回执</text>
+    <text x="86" y="80" class="sub">按调用 ID 配对</text>
+  </g>
+</svg>

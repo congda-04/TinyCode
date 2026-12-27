@@ -1,0 +1,54 @@
+{
+  "active": "deepseek",
+  "models": {
+    "deepseek": {
+      "api_url": "https://api.deepseek.com/chat/completions",
+      "model": "deepseek-flash",
+      "api_key": "${DEEPSEEK_API_KEY}",
+      "thinking": "disabled",
+      "timeout": 300
+    },
+    "kimi": {
+      "api_url": "https://api.moonshot.cn/v1/chat/completions",
+      "model": "kimi-k3.1-pro",
+      "api_key": "${MOONSHOT_API_KEY}",
+      "thinking": null,
+      "timeout": 300
+    },
+    "glm": {
+      "api_url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+      "model": "glm-5.4",
+      "api_key": "${ZHIPUAI_API_KEY}",
+      "thinking": "enabled",
+      "timeout": 300
+    },
+    "minimax": {
+      "api_url": "https://api.minimax.cn/v1/chat/completions",
+      "model": "MiniMax-M4",
+      "api_key": "${MINIMAX_API_KEY}",
+      "thinking": null,
+      "timeout": 300
+    },
+    "qwen": {
+      "api_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "model": "qwen-plus",
+      "api_key": "${DASHSCOPE_API_KEY}",
+      "thinking": null,
+      "timeout": 300
+    },
+    "openai": {
+      "api_url": "https://api.openai.com/v1/chat/completions",
+      "model": "gpt-4o-mini",
+      "api_key": "${OPENAI_API_KEY}",
+      "thinking": null,
+      "timeout": 300
+    },
+    "local": {
+      "api_url": "http://127.0.0.1:8000/v1/chat/completions",
+      "model": "your-local-model",
+      "api_key": "",
+      "thinking": null,
+      "timeout": 300
+    }
+  }
+}
